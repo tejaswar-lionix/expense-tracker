@@ -100,6 +100,23 @@ def monthly(expenses, month):
     return [item for item in expenses if item["date"].startswith(month)]
 
 
+def filter_expenses(expenses, category=None, start=None, end=None):
+    """Return expenses matching an optional category and inclusive date range."""
+    if category is not None and category not in CATEGORIES:
+        raise ValueError(f"unknown category: {category}")
+    start_day = date.fromisoformat(start) if start is not None else None
+    end_day = date.fromisoformat(end) if end is not None else None
+    if start_day is not None and end_day is not None and start_day > end_day:
+        raise ValueError("start date must not be after end date")
+    return [
+        item
+        for item in expenses
+        if (category is None or item["category"] == category)
+        and (start_day is None or date.fromisoformat(item["date"]) >= start_day)
+        and (end_day is None or date.fromisoformat(item["date"]) <= end_day)
+    ]
+
+
 def set_budget(budgets, category, amount):
     """Store a monthly budget for category in the budgets mapping."""
     if category not in CATEGORIES:

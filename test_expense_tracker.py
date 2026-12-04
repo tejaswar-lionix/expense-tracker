@@ -10,6 +10,7 @@ from expenses import (
     budget_warnings,
     by_category,
     export_csv,
+    filter_expenses,
     import_csv,
     remove,
     set_budget,
@@ -119,6 +120,53 @@ class MonthlyTests(unittest.TestCase):
 
         with self.assertRaises(ValueError):
             monthly([], "November")
+
+
+class FilterExpenseTests(unittest.TestCase):
+    def test_filter_by_category_only(self):
+        expenses = []
+        add_expense(expenses, 10, "food", day="2026-11-01")
+        add_expense(expenses, 5, "fun", day="2026-11-02")
+        add_expense(expenses, 3, "food", day="2026-11-03")
+        filtered = filter_expenses(expenses, category="food")
+        self.assertEqual([item["amount"] for item in filtered], [10.0, 3.0])
+
+    def test_filter_by_date_range_only(self):
+        expenses = []
+        add_expense(expenses, 10, "food", day="2026-11-01")
+        add_expense(expenses, 5, "fun", day="2026-11-02")
+        add_expense(expenses, 3, "food", day="2026-11-03")
+        filtered = filter_expenses(expenses, start="2026-11-02", end="2026-11-03")
+        self.assertEqual([item["amount"] for item in filtered], [5.0, 3.0])
+
+    def test_filter_by_category_and_range(self):
+        expenses = []
+        add_expense(expenses, 10, "food", day="2026-11-01")
+        add_expense(expenses, 5, "food", day="2026-11-02")
+        add_expense(expenses, 3, "fun", day="2026-11-02")
+        filtered = filter_expenses(
+            expenses, category="food", start="2026-11-02", end="2026-11-02"
+        )
+        self.assertEqual([item["amount"] for item in filtered], [5.0])
+
+    def test_filter_returns_empty_when_nothing_matches(self):
+        expenses = []
+        add_expense(expenses, 10, "food", day="2026-11-01")
+        self.assertEqual(filter_expenses(expenses, category="home"), [])
+
+    def test_rejects_unknown_category(self):
+        with self.assertRaises(ValueError):
+            filter_expenses([], category="pets")
+
+    def test_rejects_invalid_dates(self):
+        with self.assertRaises(ValueError):
+            filter_expenses([], start="2026-13-01")
+        with self.assertRaises(ValueError):
+            filter_expenses([], end="11/01/2026")
+
+    def test_rejects_start_after_end(self):
+        with self.assertRaises(ValueError):
+            filter_expenses([], start="2026-11-05", end="2026-11-01")
 
 
 class BudgetTests(unittest.TestCase):

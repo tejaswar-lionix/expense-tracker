@@ -18,6 +18,7 @@ python3 -c "from expenses import *; export_csv(import_csv('expenses.csv'), 'copy
 - Mean expense amount with average_expense(expenses)
 - Remove an expense by index without mutating the original list with remove(expenses, index)
 - Monthly filtering with monthly(expenses, 'YYYY-MM')
+- Category and inclusive date-range filtering with filter_expenses(expenses, category=None, start=None, end=None)
 - Per-category monthly budgets with spent, remaining, and over-budget warnings
 - CSV import and export with import_csv(path) and export_csv(expenses, path)
 
